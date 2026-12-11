@@ -1,0 +1,25 @@
+name: Build APK from ZIP
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o dec-11-2026-8-18-30-am.zip -d project_src
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: |
+          GRADLEW=$(find project_src -name "gradlew" | head -n 1)
+          chmod +x "$GRADLEW"
+          cd "$(dirname "$GRADLEW")" && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selai-bari-apk
+          path: "**/build/outputs/apk/debug/*.apk"
