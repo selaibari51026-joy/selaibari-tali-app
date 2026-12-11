@@ -42,18 +42,7 @@ jobs:
             npx cap init "Selai Bari Tali" "com.selaibari.taliapp" --web-dir="www"
             npx cap add android
             npx cap copy android
-            cat << 'EOF' >> android/build.gradle
-
-allprojects {
-    configurations.all {
-        resolutionStrategy {
-            force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
-        }
-    }
-}
-EOF
+            node -e 'const fs=require("fs");const p="android/build.gradle";let s=fs.readFileSync(p,"utf8");s+="\nallprojects {\n  configurations.all {\n    resolutionStrategy {\n      force '\''org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\''\n      force '\''org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'\''\n      force '\''org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'\''\n    }\n  }\n}\n";fs.writeFileSync(p,s);'
             cd android && chmod +x ./gradlew && ./gradlew assembleDebug
           fi
       - uses: actions/upload-artifact@v4
