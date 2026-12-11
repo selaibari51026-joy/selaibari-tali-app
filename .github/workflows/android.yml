@@ -25,16 +25,18 @@ jobs:
             cd "$(dirname "$GRADLEW")" && ./gradlew assembleDebug
           else
             cd project_src
-            rm -f package.json package-lock.json
+            rm -rf package.json package-lock.json www android node_modules
             mkdir -p www
-            FOUND_HTML=$(find . -maxdepth 4 -not -path "./www*" -not -path "./android*" -not -path "./node_modules*" -name "*.html" -type f | head -n 1 || true)
-            if [ -n "$FOUND_HTML" ]; then
-              SRC_DIR=$(dirname "$FOUND_HTML")
-              cp -r "$SRC_DIR"/. www/ 2>/dev/null || true
-              cp "$FOUND_HTML" www/index.html 2>/dev/null || true
+            MAIN_HTML=$(find . -maxdepth 5 -not -path "./www*" -not -path "./android*" -not -path "./node_modules*" -iname "index.html" -type f | head -n 1 || true)
+            if [ -z "$MAIN_HTML" ]; then
+              MAIN_HTML=$(find . -maxdepth 5 -not -path "./www*" -not -path "./android*" -not -path "./node_modules*" -iname "*.html" -type f | head -n 1 || true)
             fi
-            if [ ! -f "www/index.html" ]; then
-              printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selai Bari Tali</title></head><body><h3>Selai Bari Tali</h3></body></html>\n' > www/index.html
+            if [ -n "$MAIN_HTML" ]; then
+              SRC_DIR=$(dirname "$MAIN_HTML")
+              cp -r "$SRC_DIR"/. www/ 2>/dev/null || true
+              cp "$MAIN_HTML" www/index.html 2>/dev/null || true
+            else
+              printf '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Selai Bari Tali</title></head><body><h3>No HTML found in ZIP</h3></body></html>\n' > www/index.html
             fi
             ls -la www
             npm init -y
