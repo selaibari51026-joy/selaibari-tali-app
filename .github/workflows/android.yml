@@ -15,10 +15,29 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - run: |
-          GRADLEW=$(find project_src -name "gradlew" | head -n 1)
-          chmod +x "$GRADLEW"
-          cd "$(dirname "$GRADLEW")" && ./gradlew assembleDebug
+          GRADLEW=$(find project_src -name "gradlew" | head -n 1 || true)
+          if [ -n "$GRADLEW" ]; then
+            chmod +x "$GRADLEW"
+            cd "$(dirname "$GRADLEW")" && ./gradlew assembleDebug
+          else
+            APP_DIR=$(find project_src -maxdepth 3 -name "index.html" -o -name "package.json" | head -n 1 | xargs dirname 2>/dev/null || echo "project_src")
+            cd "$APP_DIR"
+            mkdir -p www
+            if [ -f "index.html" ]; then
+              cp -r . www/ 2>/dev/null || true
+            fi
+            if [ ! -f "package.json" ]; then
+              npm init -y
+            fi
+            npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+            npx cap init "Selai Bari Tali" "com.selaibari.taliapp" --web-dir="www" || true
+            npx cap add android
+            cd android && chmod +x ./gradlew && ./gradlew assembleDebug
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: selai-bari-apk
